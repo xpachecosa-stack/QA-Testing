@@ -1,0 +1,101 @@
+{
+  "cases": [
+    {
+      "id": "TC-001",
+      "title": "Inicio de sesión con credenciales válidas",
+      "module": "Autenticación",
+      "priority": "Alta",
+      "status": "Aprobado",
+      "owner": "María López"
+    },
+    {
+      "id": "TC-002",
+      "title": "Validación de contraseña incorrecta",
+      "module": "Autenticación",
+      "priority": "Alta",
+      "status": "Aprobado",
+      "owner": "Carlos Ruiz"
+    },
+    {
+      "id": "TC-003",
+      "title": "Crear pedido desde el carrito",
+      "module": "Pedidos",
+      "priority": "Alta",
+      "status": "Fallido",
+      "owner": "Ana Pérez"
+    },
+    {
+      "id": "TC-004",
+      "title": "Aplicar código promocional válido",
+      "module": "Carrito",
+      "priority": "Media",
+      "status": "Pendiente",
+      "owner": "María López"
+    },
+    {
+      "id": "TC-005",
+      "title": "Actualizar datos del perfil",
+      "module": "Cuenta",
+      "priority": "Media",
+      "status": "Aprobado",
+      "owner": "Carlos Ruiz"
+    }
+  ],
+  "executions": [
+    {
+      "id": "EX-1048",
+      "case": "TC-001",
+      "title": "Inicio de sesión válido",
+      "environment": "Staging",
+      "status": "Aprobado",
+      "date": "28 dic, 10:24"
+    },
+    {
+      "id": "EX-1047",
+      "case": "TC-003",
+      "title": "Crear pedido desde el carrito",
+      "environment": "Staging",
+      "status": "Fallido",
+      "date": "28 dic, 09:51"
+    },
+    {
+      "id": "EX-1046",
+      "case": "TC-004",
+      "title": "Código promocional válido",
+      "environment": "QA",
+      "status": "Pendiente",
+      "date": "27 dic, 16:30"
+    },
+    {
+      "id": "EX-1045",
+      "case": "TC-005",
+      "title": "Actualizar datos del perfil",
+      "environment": "QA",
+      "status": "Aprobado",
+      "date": "27 dic, 15:12"
+    }
+  ],
+  "defects": [
+    {
+      "id": "BUG-124",
+      "title": "Pedido duplicado al confirmar rápidamente",
+      "priority": "Crítica",
+      "status": "Abierto",
+      "assignee": "Equipo Backend"
+    },
+    {
+      "id": "BUG-119",
+      "title": "Mensaje de error no visible en móvil",
+      "priority": "Alta",
+      "status": "En progreso",
+      "assignee": "Ana Pérez"
+    },
+    {
+      "id": "BUG-115",
+      "title": "Cupón no aplicado al cambiar dirección",
+      "priority": "Media",
+      "status": "Resuelto",
+      "assignee": "Carlos Ruiz"
+    }
+  ]
+}
