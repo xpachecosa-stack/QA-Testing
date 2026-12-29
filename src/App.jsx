@@ -65,6 +65,11 @@ function App() {
     window.setTimeout(() => setToast(''), 2600)
   }
 
+  const refreshData = () => {
+    setData(loadData())
+    notify('Datos actualizados')
+  }
+
   const createRecord = (event) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -116,14 +121,13 @@ function App() {
       <aside className="sidebar">
         <div className="brand"><img className="brand-mark" src={qaTesterImage} alt="Tester de calidad" /><div><strong>QualityHub</strong><span>QA Workspace</span></div></div>
         <nav><p className="nav-label">MENÚ PRINCIPAL</p>{navItems.map((item) => <button key={item.id} className={active === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setActive(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}</nav>
-        <div className="project-card"><span>Demostración</span><strong>QualityHub Local</strong><small>Datos guardados en este navegador</small></div>
-        <div className="user-card"><div className="avatar">QA</div><div><strong>Proyecto personal</strong><span>Entorno demostrativo</span></div></div>
       </aside>
       <main>
         <header className="topbar"><div className="breadcrumb">Workspace <b>/</b> QualityHub</div><span className="local-pill">LocalStorage</span></header>
         <section className="content">
+          {active !== 'dashboard' && <div className="page-refresh"><button className="secondary" onClick={refreshData}>↻ Actualizar</button></div>}
           <div className="page-heading"><div><h1>{titles[active][0]}</h1><p>{titles[active][1]}</p></div>{canCreate && <button className="primary" onClick={() => { setEditingRecord(null); setModal(active) }}>+ {active === 'projects' ? 'Nuevo proyecto' : active === 'cases' ? 'Nuevo caso' : active === 'executions' ? 'Nueva ejecución' : 'Nuevo defecto'}</button>}</div>
-          {active === 'dashboard' && <Dashboard data={data} onNavigate={setActive} />}
+          {active === 'dashboard' && <Dashboard data={data} onNavigate={setActive} onRefresh={refreshData} />}
           {active === 'projects' && <Projects projects={data.projects} query={query} setQuery={setQuery} onEdit={(project) => { setEditingRecord(project); setModal('projects') }} onDelete={(id) => deleteRecord('projects', id)} />}
           {active === 'cases' && <Cases cases={data.cases} projects={data.projects} query={query} setQuery={setQuery} onEdit={(item) => { setEditingRecord(item); setModal('cases') }} onUpdate={(id, changes) => updateRecord('cases', id, changes)} onDelete={(id) => deleteRecord('cases', id)} />}
           {active === 'executions' && <Executions executions={data.executions} cases={data.cases} projects={data.projects} onEdit={(item) => { setEditingRecord(item); setModal('executions') }} onUpdate={(id, changes) => updateRecord('executions', id, changes)} onDelete={(id) => deleteRecord('executions', id)} />}
@@ -148,7 +152,11 @@ function RecordModal({ type, data, initialItem, onClose, onSubmit }) {
     reader.onload = () => setEvidence(String(reader.result))
     reader.readAsDataURL(file)
   }
-  return <div className="modal-backdrop module-modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><form className="modal wide-modal module-drawer" onSubmit={onSubmit}>
+  const isProject = type === 'projects'
+  const backdropClass = isProject ? 'modal-backdrop project-modal-backdrop' : 'modal-backdrop module-modal-backdrop'
+  const drawerClass = isProject ? 'modal wide-modal project-drawer' : 'modal wide-modal module-drawer'
+
+  return <div className={backdropClass} onMouseDown={(event) => event.target === event.currentTarget && onClose()}><form className={drawerClass} onSubmit={onSubmit}>
     <div className="modal-head"><h2>{titles[type]}</h2><button type="button" onClick={onClose}>×</button></div>
     {type === 'defects' && <input type="hidden" name="evidence" value={evidence} />}
     {type === 'projects' && <><label>Nombre del proyecto *<input name="name" required defaultValue={initialItem?.name || ''} placeholder="Ej.: Sistema de ventas" /></label><small className="field-error">Escribe el nombre del proyecto.</small><label>Descripción<textarea name="description" required defaultValue={initialItem?.description || ''} placeholder="Ej.: Registro y control de ventas" rows="3" /></label><label>Estado<select name="status" defaultValue={initialItem?.status || 'Activo'}><option>Activo</option><option>Inactivo</option></select></label></>}
@@ -159,7 +167,7 @@ function RecordModal({ type, data, initialItem, onClose, onSubmit }) {
   </form></div>
 }
 
-function Dashboard({ data, onNavigate }) {
+function Dashboard({ data, onNavigate, onRefresh }) {
   const [projectFilter, setProjectFilter] = useState('all')
   const [period, setPeriod] = useState('all')
   const [listView, setListView] = useState(null)
@@ -185,6 +193,7 @@ function Dashboard({ data, onNavigate }) {
 
   return <>
     <div className="dashboard-filters">
+      <button className="secondary dashboard-refresh" onClick={onRefresh}>↻ Actualizar</button>
       <label>Proyecto<select value={projectFilter} onChange={(event) => { setProjectFilter(event.target.value); setListView(null) }}><option value="all">Todos los proyectos</option>{data.projects.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
       <label>Periodo<select value={period} onChange={(event) => { setPeriod(event.target.value); setListView(null) }}><option value="all">Todo</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select></label>
     </div>

@@ -42,7 +42,8 @@ main { grid-column: 2; min-width: 0; }
 .icon-btn { position: relative; border: 0; background: none; color: #697386; font-size: 18px; }
 .icon-btn i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ec6a68; right: 3px; top: 1px; }
 .help { width: 25px; height: 25px; border: 1px solid #dfe3eb; background: white; color: #738096; border-radius: 50%; font-size: 12px; }
-.content { padding: 27px 34px 45px; max-width: 1440px; margin: 0 auto; }
+.content { position: relative; padding: 27px 34px 45px; max-width: 1440px; margin: 0 auto; }
+.page-refresh { position: absolute; top: 27px; right: 170px; }
 .page-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .page-heading h1 { margin: 0 0 3px; font-size: 23px; letter-spacing: -.4px; }
 .page-heading p { margin: 0; color: var(--muted); font-size: 11px; }
@@ -106,6 +107,7 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
 .local-pill { color: #6574d9; background: #eef0ff; border-radius: 12px; padding: 5px 9px; font-size: 9px; }
 .reports-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
 .dashboard-filters { display: flex; gap: 12px; justify-content: flex-end; margin: -10px 0 14px; }
+.dashboard-refresh { align-self: flex-end; margin-bottom: 0; }
 .dashboard-filters label { color: #697386; font-size: 9px; }
 .dashboard-filters select { display: block; min-width: 170px; height: 31px; margin-top: 4px; border: 1px solid #dde1ea; border-radius: 5px; background: white; color: #596176; padding: 0 8px; font-size: 10px; }
 .metric-action { width: 100%; border: 1px solid var(--border); text-align: left; font-family: inherit; }
@@ -184,14 +186,17 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
   .attention-columns { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .app-shell { grid-template-columns: 58px 1fr;     .reports-filters { display: grid; grid-template-columns: 1fr 1fr; }.reports-filters label { min-width: 0; }.reports-filters select, .reports-filters input { min-width: 0; width: 100%; }
+  .app-shell { grid-template-columns: 58px 1fr; }
+  .reports-filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .reports-filters label { min-width: 0; }
+  .reports-filters select, .reports-filters input { min-width: 0; width: 100%; }
     .preview-backdrop { padding: 8px; }.preview-modal { width: 100%; max-height: 94vh; }.preview-document { margin: 10px; padding: 16px; overflow-x: auto; }.preview-document table { min-width: 520px; }.preview-stats { gap: 5px; }
   .app-shell { grid-template-columns: 58px 1fr; }
   .sidebar { width: 58px; }
   .brand { padding: 0 12px; }.brand > div:last-child, .sidebar .project-card, .user-card div:not(.avatar), .nav-label { display: none; }
   .sidebar nav { padding: 12px 6px; }.nav-item { justify-content: center; padding: 0; font-size: 0; }.nav-icon { font-size: 18px; }.user-card { padding: 0 13px; }
   main { grid-column: 2; }.topbar { height: 58px; padding: 0 16px; }.content { padding: 18px 14px 35px; }
-  .page-heading { align-items: flex-start; gap: 10px; }.page-heading h1 { font-size: 20px; }
+  .page-heading { align-items: flex-start; gap: 10px; }.page-heading h1 { font-size: 20px; }.page-refresh { top: 22px; right: 152px; }
   .dashboard-filters { justify-content: stretch; }.dashboard-filters label { flex: 1; }.dashboard-filters select { width: 100%; min-width: 0; }
   .metrics.six, .metrics { grid-template-columns: 1fr 1fr; gap: 8px; }.metric { min-height: 92px; padding: 12px; }
   .dashboard-grid { grid-template-columns: 1fr; }.chart-panel, .donut-panel { height: auto; min-height: 290px; }
@@ -252,7 +257,7 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
 }
 
 .modal-backdrop.project-modal-backdrop .project-drawer {
-  position: fixed;
+  position: fixed !important;
   inset: 0 0 0 auto;
   width: 420px;
   max-width: calc(100vw - 24px);
@@ -260,8 +265,10 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
   max-height: 100vh;
   margin: 0;
   border-radius: 0;
+  padding: 24px 22px 82px;
   overflow-y: auto;
   box-shadow: -12px 0 32px rgba(24, 36, 58, .18);
+  z-index: 51;
 }
 
 .modal-backdrop.project-modal-backdrop .project-drawer .modal-actions {
@@ -279,22 +286,24 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
 }
 
 .modal-backdrop.module-modal-backdrop {
-  display: block;
+  display: block !important;
   background: rgba(24, 36, 58, .18);
+  z-index: 50;
 }
 
 .modal-backdrop.module-modal-backdrop .module-drawer {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: 420px;
-  max-width: calc(100vw - 24px);
-  height: 100vh;
-  max-height: 100vh;
-  margin: 0;
-  border-radius: 0;
+  position: fixed !important;
+  inset: 0 0 0 auto !important;
+  width: 420px !important;
+  max-width: calc(100vw - 24px) !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
   padding: 24px 22px 78px;
   overflow-y: auto;
   box-shadow: -12px 0 32px rgba(24, 36, 58, .18);
+  z-index: 51;
 }
 
 .modal-backdrop.module-modal-backdrop .module-drawer .modal-head button {
@@ -302,9 +311,9 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
 }
 
 .modal-backdrop.module-modal-backdrop .module-drawer .modal-actions {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
+  position: fixed !important;
+  right: 22px !important;
+  bottom: 22px !important;
   width: 376px;
   justify-content: flex-end;
   background: white;
@@ -314,11 +323,53 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
 
 @media (max-width: 760px) {
   .modal-backdrop.module-modal-backdrop .module-drawer {
-    width: 92vw;
-    max-width: 92vw;
+    width: 92vw !important;
+    max-width: 92vw !important;
   }
   .modal-backdrop.module-modal-backdrop .module-drawer .modal-actions {
-    right: 16px;
+    right: 16px !important;
     width: calc(92vw - 32px);
   }
 }
+
+/* Neutral elegant theme */
+:root {
+  --navy: #242525;
+  --blue: #626466;
+  --text: #282929;
+  --muted: #777876;
+  --border: #e5e5e1;
+  --surface: #ffffff;
+}
+
+body { color: #282929; background: #f5f5f2; }
+.app-shell { background: #f5f5f2; }
+.sidebar { background: #242525; }
+.nav-item { color: #b9bab7; }
+.nav-item:hover { color: #ffffff; background: rgba(255,255,255,.08); }
+.nav-item.active { background: #626466; box-shadow: 0 5px 15px rgba(0,0,0,.18); }
+.topbar { background: #ffffff; border-color: #e5e5e1; }
+.content { color: #282929; }
+.primary { border-color: #4b4d4e; background: #4b4d4e; box-shadow: 0 3px 8px rgba(40,41,41,.15); }
+.primary:hover { background: #363839; border-color: #363839; }
+.secondary { border-color: #d9dad6; color: #555755; background: #ffffff; }
+.secondary:hover { border-color: #aeb0ad; background: #f7f7f5; }
+.panel, .metric, .modal, .preview-modal { border-color: #e5e5e1; }
+.panel, .metric, .modal, .preview-modal, .preview-document { background: #ffffff; }
+.metric-icon.blue, .metric-icon.purple { background: #f0f0ed; color: #626466; }
+.metric.purple, .purple { color: #626466; }
+.local-pill { color: #626466; background: #f0f0ed; }
+.edit-btn, .text-btn { color: #626466; }
+.edit-btn:hover, .text-btn:hover { color: #363839; }
+.search, .dashboard-filters select, .reports-filters select, .reports-filters input { border-color: #dedfdb; }
+.search:focus-within, input:focus, select:focus, textarea:focus { border-color: #929492; }
+.table-toolbar, th { background: #fafaf8; }
+.status-aprobado, .status-resuelto { color: #47735d; background: #edf4ef; }
+.status-fallido, .status-abierto { color: #9b5552; background: #f9eeee; }
+.status-pendiente, .status-en-progreso { color: #8a6e3e; background: #f8f3e8; }
+.metric-icon.green { background: #edf4ef; color: #47735d; }
+.metric-icon.red { background: #f9eeee; color: #9b5552; }
+.metric-icon.orange { background: #f8f3e8; color: #8a6e3e; }
+.chart-lines i { border-color: #ecece8; }
+.chart-labels, .breadcrumb, .panel-heading p { color: #858683; }
+.toast { background: #303131; }
