@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import qaTesterImage from './assets/qa-tester.png'
 import './App.css'
 
@@ -31,6 +31,17 @@ const seed = {
 }
 
 const storageKey = 'qualityhub-demo-v1'
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseStateUrl = supabaseUrl ? `${supabaseUrl.replace(/\/$/, '')}/rest/v1/app_state` : null
+const apiUrl = `${import.meta.env.VITE_API_URL || '/api'}/state`
+
+function getSupabaseHeaders(includeJson = false) {
+  const headers = { apikey: supabaseKey }
+  if (!String(supabaseKey || '').startsWith('sb_publishable_')) headers.Authorization = `Bearer ${supabaseKey}`
+  if (includeJson) headers['Content-Type'] = 'application/json'
+  return headers
+}
 
 function loadData() {
   try {
@@ -38,6 +49,55 @@ function loadData() {
   } catch {
     return seed
   }
+}
+
+function saveLocalData(data) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(data))
+  } catch {
+    // La aplicación sigue funcionando aunque el navegador bloquee el almacenamiento local.
+  }
+}
+
+async function loadRemoteData() {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 7000)
+  try {
+    const endpoint = supabaseStateUrl ? `${supabaseStateUrl}?id=eq.qualityhub&select=data` : apiUrl
+    const headers = supabaseStateUrl ? getSupabaseHeaders() : {}
+    const response = await fetch(endpoint, { signal: controller.signal, cache: 'no-store', headers })
+    if (!response.ok) throw new Error(`API ${response.status}`)
+    const payload = await response.json()
+    const remoteData = supabaseStateUrl ? payload[0]?.data : payload
+    if (!remoteData) return null
+    if (!remoteData.projects || !remoteData.cases || !remoteData.executions || !remoteData.defects) throw new Error('Respuesta incompleta')
+    return remoteData
+  } finally {
+    window.clearTimeout(timeout)
+  }
+}
+
+async function saveRemoteData(data, create = false) {
+  const endpoint = supabaseStateUrl
+    ? `${supabaseStateUrl}${create ? '' : '?id=eq.qualityhub'}`
+    : apiUrl
+  const headers = supabaseStateUrl
+    ? { ...getSupabaseHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' }
+    : { 'Content-Type': 'application/json' }
+  const body = supabaseStateUrl ? { ...(create ? { id: 'qualityhub' } : {}), data, updated_at: new Date().toISOString() } : data
+  const response = await fetch(endpoint, { method: supabaseStateUrl ? (create ? 'POST' : 'PATCH') : 'PUT', headers, body: JSON.stringify(body) })
+  if (!response.ok) throw new Error(`API ${response.status}`)
+}
+
+function mergeData(remoteData, localData) {
+  const collections = ['projects', 'cases', 'executions', 'defects']
+  return collections.reduce((merged, collection) => {
+    const remoteItems = remoteData[collection] || []
+    const localItems = localData[collection] || []
+    const knownIds = new Set(remoteItems.map((item) => item.id))
+    merged[collection] = [...remoteItems, ...localItems.filter((item) => !knownIds.has(item.id))]
+    return merged
+  }, {})
 }
 
 function Status({ value }) {
@@ -52,23 +112,55 @@ function nextId(items, prefix) {
 
 function App() {
   const [data, setData] = useState(loadData)
+  const [syncStatus, setSyncStatus] = useState('loading')
+  const remoteReady = useRef(false)
+  const dataRef = useRef(data)
   const [active, setActive] = useState('dashboard')
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState(null)
   const [editingRecord, setEditingRecord] = useState(null)
   const [toast, setToast] = useState('')
 
-  useEffect(() => localStorage.setItem(storageKey, JSON.stringify(data)), [data])
+  useEffect(() => { dataRef.current = data }, [data])
+
+  useEffect(() => {
+    let active = true
+    loadRemoteData()
+      .then(async (remoteData) => {
+        if (!active) return
+        remoteReady.current = true
+        if (remoteData) {
+          const mergedData = mergeData(remoteData, dataRef.current)
+          setData(mergedData)
+          saveLocalData(mergedData)
+          await saveRemoteData(mergedData)
+        } else {
+          await saveRemoteData(dataRef.current, true)
+        }
+        setSyncStatus('online')
+      })
+      .catch(() => { if (active) setSyncStatus('offline') })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    saveLocalData(data)
+    if (!remoteReady.current) return
+    const saveTimer = window.setTimeout(async () => {
+      try {
+        await saveRemoteData(data)
+        setSyncStatus('online')
+      } catch { setSyncStatus('offline') }
+    }, 150)
+    return () => window.clearTimeout(saveTimer)
+  }, [data])
 
   const notify = (message) => {
     setToast(message)
     window.setTimeout(() => setToast(''), 2600)
   }
 
-  const refreshData = () => {
-    setData(loadData())
-    notify('Datos actualizados')
-  }
+  const refreshData = () => window.location.reload()
 
   const createRecord = (event) => {
     event.preventDefault()
@@ -123,7 +215,7 @@ function App() {
         <nav><p className="nav-label">MENÚ PRINCIPAL</p>{navItems.map((item) => <button key={item.id} className={active === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setActive(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}</nav>
       </aside>
       <main>
-        <header className="topbar"><div className="breadcrumb">Workspace <b>/</b> QualityHub</div><span className="local-pill">LocalStorage</span></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <b>/</b> QualityHub</div><span className="local-pill">{syncStatus === 'online' ? 'Sincronizado' : syncStatus === 'offline' ? 'Modo local' : 'Cargando...'}</span></header>
         <section className="content">
           {active !== 'dashboard' && <div className="page-refresh"><button className="secondary" onClick={refreshData}>↻ Actualizar</button></div>}
           <div className="page-heading"><div><h1>{titles[active][0]}</h1><p>{titles[active][1]}</p></div>{canCreate && <button className="primary" onClick={() => { setEditingRecord(null); setModal(active) }}>+ {active === 'projects' ? 'Nuevo proyecto' : active === 'cases' ? 'Nuevo caso' : active === 'executions' ? 'Nueva ejecución' : 'Nuevo defecto'}</button>}</div>

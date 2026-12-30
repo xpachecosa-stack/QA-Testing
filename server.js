@@ -9,6 +9,12 @@ const port = process.env.PORT || 3001
 const directory = path.dirname(fileURLToPath(import.meta.url))
 const dataFile = path.join(directory, 'data.json')
 
+const defaultProjects = [
+  { id: 'PRY-003', name: 'AutoStock', description: 'Proyecto registrado desde QualityHub', status: 'Activo', createdAt: '2026-12-29T12:00:00.000Z' },
+  { id: 'PRY-001', name: 'Sistema de gestión comercial PLURAL', description: 'Ventas, inventario y facturación', status: 'Activo', createdAt: '2026-12-20T12:00:00.000Z' },
+  { id: 'PRY-002', name: 'Sistema de almacén MOLITEC', description: 'Recepción y despacho de productos', status: 'Activo', createdAt: '2026-12-18T12:00:00.000Z' },
+]
+
 app.use(cors())
 app.use(express.json())
 
@@ -35,15 +41,17 @@ const seed = {
 
 async function readData() {
   try {
-    return JSON.parse(await readFile(dataFile, 'utf8'))
+    const data = JSON.parse(await readFile(dataFile, 'utf8'))
+    return { projects: data.projects || defaultProjects, cases: data.cases || [], executions: data.executions || [], defects: data.defects || [] }
   } catch {
-    await writeFile(dataFile, JSON.stringify(seed, null, 2))
-    return seed
+    const initialData = { projects: defaultProjects, ...seed }
+    await writeFile(dataFile, JSON.stringify(initialData, null, 2), 'utf8')
+    return initialData
   }
 }
 
 async function writeData(data) {
-  await writeFile(dataFile, JSON.stringify(data, null, 2))
+  await writeFile(dataFile, JSON.stringify(data, null, 2), 'utf8')
 }
 
 function nextId(items, prefix, digits = 3) {
@@ -86,6 +94,20 @@ for (const collection of ['cases', 'executions', 'defects']) {
     response.status(204).send()
   })
 }
+
+app.get('/api/state', async (_request, response) => {
+  response.json(await readData())
+})
+
+app.put('/api/state', async (request, response) => {
+  const state = request.body
+  const collections = ['projects', 'cases', 'executions', 'defects']
+  if (!state || collections.some((collection) => !Array.isArray(state[collection]))) {
+    return response.status(400).json({ error: 'El estado debe incluir todas las colecciones como arreglos' })
+  }
+  await writeData(Object.fromEntries(collections.map((collection) => [collection, state[collection]])))
+  response.json(state)
+})
 
 app.get('/api/health', (_request, response) => response.json({ ok: true }))
 
