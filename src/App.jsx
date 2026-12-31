@@ -265,13 +265,27 @@ function RecordModal({ type, data, initialItem, onClose, onSubmit }) {
   const [selectedProjectId, setSelectedProjectId] = useState(initialProjectId)
   const [selectedCaseId, setSelectedCaseId] = useState(initialItem?.caseId || initialCases[0]?.id || '')
   const titles = { projects: initialItem ? 'Editar proyecto' : 'Nuevo proyecto', cases: initialItem ? 'Editar caso de prueba' : 'Nuevo caso de prueba', executions: initialItem ? 'Editar ejecución' : 'Nueva ejecución', defects: initialItem ? 'Editar defecto' : 'Nuevo defecto' }
-  const readEvidence = (event) => {
+  const readEvidence = async (event) => {
     const file = event.target.files?.[0]
     if (!file) return
-    if (file.size > 2 * 1024 * 1024) return
-    const reader = new FileReader()
-    reader.onload = () => setEvidence(String(reader.result))
-    reader.readAsDataURL(file)
+    if (file.size > 5 * 1024 * 1024) return
+    const objectUrl = URL.createObjectURL(file)
+    try {
+      const image = new Image()
+      image.src = objectUrl
+      await new Promise((resolve, reject) => {
+        image.onload = resolve
+        image.onerror = reject
+      })
+      const scale = Math.min(1, 1280 / Math.max(image.width, image.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(image.width * scale))
+      canvas.height = Math.max(1, Math.round(image.height * scale))
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+      setEvidence(canvas.toDataURL('image/jpeg', 0.72))
+    } finally {
+      URL.revokeObjectURL(objectUrl)
+    }
   }
   const isProject = type === 'projects'
   const backdropClass = isProject ? 'modal-backdrop project-modal-backdrop' : 'modal-backdrop module-modal-backdrop'
