@@ -248,6 +248,14 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
   .app-shell { grid-template-columns: 68px 1fr; }.sidebar { width: 68px; }.brand { padding: 0 17px; }.brand > div:last-child, .nav-label, .nav-item:not(.active) { }.brand span, .project-card, .user-card div:not(.avatar), .user-card button { display: none; }.sidebar nav { padding: 18px 8px; }.nav-item { justify-content: center; padding: 0; }.nav-item { font-size: 0; }.nav-icon { font-size: 17px; }.user-card { padding: 0 18px; } main { grid-column: 2; }.topbar { padding: 0 18px; }.content { padding: 22px 18px; }.metrics { grid-template-columns: 1fr 1fr; }.reports-grid { grid-template-columns: 1fr; }.wide-panel { grid-column: 1; }.modal { width: calc(100vw - 32px); }
 }
 
+/* Keep content and action labels visible while data is syncing or the modal scrolls. */
+.content, .page-heading, .table-panel, .table-panel table { color: var(--text); }
+.page-heading h1, .page-heading p, .table-panel th, .table-panel td { visibility: visible; opacity: 1; }
+button { font-family: inherit; text-indent: 0; white-space: nowrap; }
+.modal-actions button { display: inline-flex; align-items: center; justify-content: center; min-width: 76px; min-height: 34px; visibility: visible; opacity: 1; line-height: 1; }
+.modal-actions .secondary { color: #59647a !important; background: #fff !important; }
+.modal-actions .primary { color: #fff !important; background: #6274d9 !important; }
+
 /* Project create/edit panel: keep this after generic modal rules so it cannot be
    overridden by the centered modal styles. */
 .modal-backdrop.project-modal-backdrop {

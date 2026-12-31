@@ -124,6 +124,7 @@ function App() {
   const [syncStatus, setSyncStatus] = useState('loading')
   const remoteReady = useRef(false)
   const dataRef = useRef(data)
+  const saveQueue = useRef(Promise.resolve())
   const [active, setActive] = useState(loadActiveSection)
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState(null)
@@ -162,11 +163,12 @@ function App() {
   useEffect(() => {
     saveLocalData(data)
     if (!remoteReady.current) return
-    const saveTimer = window.setTimeout(async () => {
-      try {
-        await saveRemoteData(data)
-        setSyncStatus('online')
-      } catch { setSyncStatus('offline') }
+    const saveTimer = window.setTimeout(() => {
+      saveQueue.current = saveQueue.current
+        .catch(() => {})
+        .then(() => saveRemoteData(data))
+        .then(() => setSyncStatus('online'))
+        .catch(() => setSyncStatus('offline'))
     }, 150)
     return () => window.clearTimeout(saveTimer)
   }, [data])
