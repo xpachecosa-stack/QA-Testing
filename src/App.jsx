@@ -31,6 +31,7 @@ const seed = {
 }
 
 const storageKey = 'qualityhub-demo-v1'
+const activeSectionKey = 'qualityhub-active-section'
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 const supabaseStateUrl = supabaseUrl ? `${supabaseUrl.replace(/\/$/, '')}/rest/v1/app_state` : null
@@ -56,6 +57,14 @@ function saveLocalData(data) {
     localStorage.setItem(storageKey, JSON.stringify(data))
   } catch {
     // La aplicación sigue funcionando aunque el navegador bloquee el almacenamiento local.
+  }
+}
+
+function loadActiveSection() {
+  try {
+    return sessionStorage.getItem(activeSectionKey) || 'dashboard'
+  } catch {
+    return 'dashboard'
   }
 }
 
@@ -115,13 +124,20 @@ function App() {
   const [syncStatus, setSyncStatus] = useState('loading')
   const remoteReady = useRef(false)
   const dataRef = useRef(data)
-  const [active, setActive] = useState('dashboard')
+  const [active, setActive] = useState(loadActiveSection)
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState(null)
   const [editingRecord, setEditingRecord] = useState(null)
   const [toast, setToast] = useState('')
 
   useEffect(() => { dataRef.current = data }, [data])
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(activeSectionKey, active)
+    } catch {
+      // La navegación sigue funcionando aunque sessionStorage esté bloqueado.
+    }
+  }, [active])
 
   useEffect(() => {
     let active = true
@@ -160,7 +176,14 @@ function App() {
     window.setTimeout(() => setToast(''), 2600)
   }
 
-  const refreshData = () => window.location.reload()
+  const refreshData = () => {
+    try {
+      sessionStorage.setItem(activeSectionKey, active)
+    } catch {
+      // La recarga sigue funcionando aunque sessionStorage esté bloqueado.
+    }
+    window.location.reload()
+  }
 
   const createRecord = (event) => {
     event.preventDefault()
