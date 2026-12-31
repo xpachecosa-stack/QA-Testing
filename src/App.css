@@ -381,3 +381,47 @@ body { color: #282929; background: #f5f5f2; }
 .chart-lines i { border-color: #ecece8; }
 .chart-labels, .breadcrumb, .panel-heading p { color: #858683; }
 .toast { background: #303131; }
+
+/* Project form: centered floating dialog instead of a full-height side drawer. */
+.modal-backdrop.project-modal-backdrop {
+  display: grid !important;
+  place-items: center !important;
+  padding: 24px;
+}
+
+.modal-backdrop.project-modal-backdrop .project-drawer {
+  position: relative !important;
+  inset: auto !important;
+  width: min(500px, calc(100vw - 48px)) !important;
+  height: auto !important;
+  max-height: min(720px, calc(100vh - 48px)) !important;
+  padding: 24px !important;
+  border-radius: 14px !important;
+  overflow-y: auto;
+  box-shadow: 0 24px 70px rgba(24, 36, 58, .28);
+  z-index: 51;
+}
+
+.modal-backdrop.project-modal-backdrop .project-drawer .modal-head button {
+  display: block !important;
+  cursor: pointer;
+}
+
+.modal-backdrop.project-modal-backdrop .project-drawer .modal-actions {
+  position: static !important;
+  width: auto !important;
+  margin-top: 24px;
+  padding-top: 16px;
+  background: transparent;
+}
+
+@media (max-width: 760px) {
+  .modal-backdrop.project-modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-backdrop.project-modal-backdrop .project-drawer {
+    width: min(100%, 500px) !important;
+    max-height: calc(100vh - 24px) !important;
+  }
+}
