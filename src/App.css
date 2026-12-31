@@ -272,16 +272,24 @@ td strong { display: block; color: #30394b; }.recent td strong { margin-bottom: 
 }
 
 .modal-backdrop.project-modal-backdrop .project-drawer .modal-actions {
-  position: absolute;
+  position: fixed;
   right: 22px;
-  bottom: 22px;
+  bottom: 92px;
   left: 22px;
+  z-index: 2;
+  background: #ffffff;
+  padding-top: 14px;
 }
 
 @media (max-width: 760px) {
   .modal-backdrop.project-modal-backdrop .project-drawer {
     width: 92vw;
     max-width: 92vw;
+  }
+  .modal-backdrop.project-modal-backdrop .project-drawer .modal-actions {
+    right: 16px;
+    bottom: 78px;
+    left: 16px;
   }
 }
 
